@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Điểm danh - TDMU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --primary: #005BAA;
+      --primary-light: #0284C7;
+      --primary-dark: #004482;
+      --bg: #EFF6FF;
+      --text: #0F172A;
+      --text-body: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 12px 32px rgba(0, 91, 170, 0.14);
+    }
+
+    body,
+    .scan-wrapper {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, #F0F7FF 0%, #DBEAFE 100%);
+    }
+
+    .scan-card {
+      border: 1px solid #BFDBFE;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .scan-header {
+      background: linear-gradient(135deg, #004482 0%, #005BAA 55%, #0284C7 100%);
+      padding: 22px 24px;
+    }
+
+    .scan-header h1 {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .school-info {
+      background: #F0F7FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid #005BAA;
+      border-radius: 12px;
+    }
+
+    .school-info .class-name {
+      color: #005BAA;
+      font-weight: 700;
+    }
+
+    input:focus {
+      border-color: #005BAA;
+      box-shadow: 0 0 0 3px rgba(0, 91, 170, 0.18);
+    }
+
+    .btn-primary {
+      background: #005BAA;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #004482;
+    }
+
+    .face-box {
+      background: #F0F7FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .success-screen h2 {
+      color: #005BAA;
+    }
+
+    .success-info {
+      background: #F0F7FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="scan-wrapper">
+  <div class="scan-card">
+    <div class="scan-header">
+      <h1>Điểm danh</h1>
+      <p>Đại học Thủ Dầu Một</p>
+    </div>
+    <div class="scan-body">
+
+      <div id="loadingView">
+        <p class="hint" style="text-align:center;">Đang kiểm tra mã QR...</p>
+      </div>
+
+      <div id="errorView" class="hidden">
+        <div class="alert alert-error">
+          <span id="errorText"></span>
+        </div>
+      </div>
+
+      <div id="formView" class="hidden">
+        <div class="school-info">
+          <div class="class-name" id="className"></div>
+          <div class="class-code" id="classCode"></div>
+          <div class="hint" id="securityLevelBadge" style="margin-top:4px;color:#005BAA;font-weight:600;"></div>
+        </div>
+
+        <div id="geoStatusBox" class="hidden" style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;">
+          <span id="geoStatusText" style="color:#004482;font-weight:600;">Đang lấy vị trí GPS...</span>
+          <button type="button" id="retryGeoBtn" class="hidden" style="background:#005BAA;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;">Thử lại</button>
+        </div>
+
+        <div id="faceGateBox" class="hidden face-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:700;color:#004482;">Xác thực khuôn mặt</span>
+            <span id="faceChallengeLabel" style="font-size:12px;font-weight:700;color:#0284C7;background:#E0F2FE;padding:3px 8px;border-radius:999px;"></span>
+          </div>
+          <div id="faceGateAlert" class="alert hidden" style="margin-bottom:10px;">
+            <span id="faceGateAlertText"></span>
+          </div>
+          <div id="faceCameraWrap" class="hidden" style="margin-bottom:10px;text-align:center;">
+            <video id="faceVideo" autoplay playsinline muted style="width:100%;max-height:240px;border-radius:10px;background:#0F172A;object-fit:cover;"></video>
+            <canvas id="faceCanvas" class="hidden"></canvas>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="openFaceCamBtn" class="btn btn-primary" style="flex:1;min-width:140px;">Mở camera</button>
+            <button type="button" id="captureFaceBtn" class="btn btn-primary hidden" style="flex:1;min-width:140px;background:#059669;">Chụp &amp; Xác thực</button>
+          </div>
+        </div>
+
+        <div id="formAlert" class="alert hidden">
+          <span id="formAlertText"></span>
+        </div>
+
+        <form id="attendanceForm">
+          <div class="form-group">
+            <label for="emailInput">Email</label>
+            <input type="email" id="emailInput" placeholder="Nhập email của bạn" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="nameInput">Họ tên</label>
+            <input type="text" id="nameInput" placeholder="Nguyễn Văn A" required>
+          </div>
+          <div class="form-group">
+            <label for="mssvInput">MSSV</label>
+            <input type="text" id="mssvInput" placeholder="13 chữ số" maxlength="13" required>
+          </div>
+          <div class="form-group">
+            <label for="proofImage">Minh chứng (tùy chọn)</label>
+            <input type="file" id="proofImage" accept="image/*" capture="environment">
+          </div>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Điểm danh</button>
+        </form>
+      </div>
+
+      <div id="successView" class="hidden">
+        <div class="success-screen">
+          <h2>Điểm danh thành công</h2>
+          <div class="success-info" style="margin-top:14px;">
+            <div><strong>Sinh viên:</strong> <span id="successName"></span></div>
+            <div><strong>MSSV:</strong> <span id="successMssv"></span></div>
+            <div><strong>Lớp:</strong> <span id="successClass"></span></div>
+            <div><strong>Thời gian:</strong> <span id="successTime"></span></div>
+            <div id="successExtraRow" class="hidden"><strong>Trạng thái:</strong> <span id="successExtra"></span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="/js/scan.js"></script>
+</body>
+</html>

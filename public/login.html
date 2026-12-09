@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập - Điểm danh QR TDMU</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-mark">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="auth-brand-name">Điểm danh QR TDMU</span>
+    </div>
+
+    <div class="auth-form-box">
+      <h1 class="auth-title" id="authTitle">Chào mừng trở lại</h1>
+      <p class="auth-subtitle" id="authSubtitle">Đăng nhập bằng tài khoản Quản trị viên hoặc Giảng viên</p>
+
+      <div id="alertBox" class="alert alert-error hidden">
+        <span id="alertText"></span>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="emailInput">Email</label>
+          <input type="email" id="emailInput" placeholder="Nhập email của bạn" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Mật khẩu</label>
+          <div class="password-field">
+            <input type="password" id="passwordInput" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+            <button type="button" class="toggle-password" data-target="passwordInput" aria-label="Hiển thị mật khẩu"></button>
+          </div>
+        </div>
+        <div class="auth-options">
+          <label class="auth-remember">
+            <input type="checkbox" id="rememberInput">
+            <span>Ghi nhớ 30 ngày</span>
+          </label>
+          <a href="#" class="auth-forgot-link" id="toForgotLink">Quên mật khẩu?</a>
+        </div>
+        <button type="submit" class="btn auth-submit-btn" id="loginBtn">Đăng nhập</button>
+        <p class="auth-switch">Chưa có tài khoản? <a href="#" id="toRegisterLink">Đăng ký Giảng viên</a></p>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">Họ và tên</label>
+          <input type="text" id="regName" placeholder="Nguyễn Văn A" minlength="2" maxlength="100" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="Nhập email của bạn" required autocomplete="email">
+          <div class="hint">Tài khoản Giảng viên mới đăng ký sẽ cần Quản trị viên cấp quyền (Chỉ xem hoặc Thay đổi) trước khi sử dụng.</div>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Mật khẩu</label>
+          <div class="password-field">
+            <input type="password" id="regPassword" placeholder="Ít nhất 6 ký tự" minlength="6" required autocomplete="new-password">
+            <button type="button" class="toggle-password" data-target="regPassword" aria-label="Hiển thị mật khẩu"></button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regConfirm">Xác nhận mật khẩu</label>
+          <div class="password-field">
+            <input type="password" id="regConfirm" placeholder="Nhập lại mật khẩu" minlength="6" required autocomplete="new-password">
+            <button type="button" class="toggle-password" data-target="regConfirm" aria-label="Hiển thị mật khẩu"></button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regAvatar">Ảnh đại diện (tùy chọn)</label>
+          <input type="file" id="regAvatar" accept="image/*">
+        </div>
+        <button type="submit" class="btn auth-submit-btn" id="regBtn">Đăng ký</button>
+        <p class="auth-switch">Đã có tài khoản? <a href="#" id="toLoginLink">Đăng nhập</a></p>
+      </form>
+
+      <div id="forgotContainer" class="hidden">
+        <form id="forgotStep1Form">
+          <div class="form-group">
+            <label for="forgotEmail">Email đã đăng ký</label>
+            <input type="email" id="forgotEmail" placeholder="Nhập email của bạn" required autocomplete="email">
+            <div class="hint">Hệ thống sẽ gửi mã OTP gồm 6 chữ số về email của bạn.</div>
+          </div>
+          <button type="submit" class="btn auth-submit-btn" id="sendOtpBtn">Gửi mã OTP</button>
+          <p class="auth-switch"><a href="#" id="backToLoginLink1">← Quay lại đăng nhập</a></p>
+        </form>
+
+        <form id="forgotStep2Form" class="hidden">
+          <div style="background:#F3EFFB;border:1px solid #DDD6FE;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#4C36A1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>Đã gửi OTP về <strong id="otpTargetEmail"></strong></span>
+            <span id="otpExpiryText" style="font-weight:700;"></span>
+          </div>
+          <div class="form-group">
+            <label for="forgotOtp">Mã OTP (6 chữ số)</label>
+            <input type="text" id="forgotOtp" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" placeholder="••••••" required style="text-align:center;font-size:22px;font-weight:700;letter-spacing:8px;">
+          </div>
+          <button type="submit" class="btn auth-submit-btn" id="verifyOtpBtn">Xác nhận mã OTP</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;">
+            <button type="button" id="resendOtpBtn" style="background:none;border:none;color:#5E46B8;font-weight:600;cursor:pointer;padding:0;font-family:inherit;">Gửi lại OTP</button>
+            <a href="#" id="changeForgotEmailBtn" style="color:#6B7280;text-decoration:none;font-weight:500;">Đổi email khác</a>
+          </div>
+          <p class="auth-switch"><a href="#" id="backToLoginLink2">← Quay lại đăng nhập</a></p>
+        </form>
+
+        <form id="forgotStep3Form" class="hidden">
+          <div style="background:#E8F5E9;border:1px solid #A5D6A7;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#2E7D32;">
+            Mã OTP hợp lệ cho <strong id="resetTargetEmail"></strong>. Vui lòng nhập mật khẩu mới.
+          </div>
+          <div class="form-group">
+            <label for="forgotNewPwd">Mật khẩu mới</label>
+            <div class="password-field">
+              <input type="password" id="forgotNewPwd" placeholder="Ít nhất 6 ký tự" minlength="6" required autocomplete="new-password">
+              <button type="button" class="toggle-password" data-target="forgotNewPwd" aria-label="Hiển thị mật khẩu"></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="forgotConfirmPwd">Xác nhận mật khẩu mới</label>
+            <div class="password-field">
+              <input type="password" id="forgotConfirmPwd" placeholder="Nhập lại mật khẩu mới" minlength="6" required autocomplete="new-password">
+              <button type="button" class="toggle-password" data-target="forgotConfirmPwd" aria-label="Hiển thị mật khẩu"></button>
+            </div>
+          </div>
+          <button type="submit" class="btn auth-submit-btn" id="resetPwdBtn">Hoàn tất đặt lại mật khẩu</button>
+          <p class="auth-switch"><a href="#" id="backToLoginLink3">← Quay lại đăng nhập</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <svg viewBox="0 0 520 460" fill="none" xmlns="http://www.w3.org/2000/svg" class="auth-illustration" aria-hidden="true">
+      <circle cx="95" cy="110" r="38" stroke="#8F7CE2" stroke-width="2" opacity="0.55"/>
+      <line x1="65" y1="110" x2="125" y2="110" stroke="#8F7CE2" stroke-width="1.5" opacity="0.45"/>
+      <ellipse cx="95" cy="110" rx="18" ry="38" stroke="#8F7CE2" stroke-width="1.5" opacity="0.45"/>
+      <rect x="195" y="75" width="76" height="106" rx="10" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <circle cx="233" cy="116" r="16" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <path d="M210 156C210 144 220 138 233 138C246 138 256 144 256 156" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <rect x="315" y="88" width="96" height="68" rx="8" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <rect x="304" y="156" width="118" height="10" rx="5" fill="#8F7CE2" opacity="0.3"/>
+      <rect x="128" y="198" width="66" height="46" rx="6" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <path d="M128 204L161 226L194 204" stroke="#8F7CE2" stroke-width="2" opacity="0.5"/>
+      <rect x="148" y="250" width="290" height="168" rx="18" fill="#13111C" stroke="#E5E0FA" stroke-width="6"/>
+      <rect x="255" y="418" width="76" height="16" fill="#E5E0FA"/>
+      <rect x="220" y="432" width="146" height="10" rx="5" fill="#E5E0FA"/>
+      <circle cx="132" cy="306" r="32" fill="#FFFFFF"/>
+      <circle cx="132" cy="306" r="42" stroke="#E5E0FA" stroke-width="2" opacity="0.7"/>
+      <path d="M119 306L128 315L146 297" stroke="#5E46B8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M235 418C235 358 255 322 294 322C333 322 356 358 356 418H235Z" fill="#5E46B8"/>
+      <path d="M294 236C272 236 254 252 254 274C254 298 242 318 232 326C245 334 268 338 294 338C320 338 342 332 354 322C342 310 336 292 334 274C332 252 316 236 294 236Z" fill="#111019"/>
+      <ellipse cx="294" cy="282" rx="22" ry="26" fill="#FFFFFF"/>
+      <path d="M272 278C272 262 284 254 298 254C312 254 316 266 316 276C305 272 284 270 272 278Z" fill="#111019"/>
+      <path d="M286 306H302V326C302 332 286 332 286 326V306Z" fill="#FFFFFF"/>
+      <path d="M210 385L194 314L204 294L214 310L224 298L232 318L244 378" fill="#FFFFFF"/>
+      <circle cx="216" cy="300" r="8" stroke="#111019" stroke-width="2.5" fill="#FFFFFF"/>
+      <path d="M358 258L382 258M395 258C401 258 406 263 406 269C406 275 401 280 395 280C389 280 384 275 384 269" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M126 376C140 368 154 384 168 376C182 368 196 384 210 376" stroke="#E5E0FA" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M372 346C386 338 400 354 414 346C428 338 442 354 456 346" stroke="#E5E0FA" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+<script src="/js/login.js"></script>
+</body>
+</html>
