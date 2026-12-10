@@ -4,19 +4,30 @@ node_modules/
 
 # Environment variables & secrets (BẮT BUỘC KHÔNG COMMIT)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pem
 *.key
+
+# Vercel & test artifacts
+.vercel/
+coverage/
+.nyc_output/
+tests/k6/results/
+k6-summary.json
+k6-results*.json
 
 # Build outputs
 dist/
 build/
 .output/
 
-# Logs
+# Logs & temporary files
 logs/
 *.log
+*.tmp
+*.bak
+.eslintcache
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
