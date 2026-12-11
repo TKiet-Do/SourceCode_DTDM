@@ -81,7 +81,7 @@ jobs:
             require('./src/app');
             console.log('App smoke check passed.');
           } else {
-            console.log('Running tests:', testFiles.join(', '));
-            execFileSync(process.execPath, ['--test', ...testFiles], { stdio: 'inherit' });
+            console.log('Running tests via npm test:', testFiles.join(', '));
+            execFileSync('npm', ['test'], { stdio: 'inherit' });
           }
           EOF
