@@ -57,21 +57,25 @@ Sao chép `.env.example` thành `.env` (không commit tệp `.env` lên Git) và
 | `DEFAULT_PASSWORD` | Không | Mật khẩu khởi tạo cho tài khoản Quản trị viên mặc định |
 | `ADMIN_EMAILS` | Không | Danh sách email có quyền Admin (phân cách bằng dấu phẩy) |
 | `QR_INTERVAL_SECONDS` | Không | Chu kỳ đổi mã QR động tính bằng giây (mặc định `15`, giới hạn `10–30`) |
+| `SUBMIT_RATE_LIMIT_WINDOW_MINUTES` | Không | Cửa sổ thời gian (phút) cho bộ giới hạn tốc độ 2 lớp khi gửi điểm danh (mặc định `5`) |
+| `SUBMIT_RATE_LIMIT_IP_MAX` | Không | Ngưỡng bùng nổ tối đa theo mỗi IP trong một cửa sổ (mặc định `300`, hỗ trợ lớp đông chung WiFi NAT) |
+| `SUBMIT_RATE_LIMIT_DEVICE_MAX` | Không | Ngưỡng tối đa cho mỗi cặp `(IP + deviceId)` trong một cửa sổ (mặc định `15`) |
+| `DISABLE_SUBMIT_RATE_LIMIT` | Không | Chỉ cho phép đặt `true` ngoài môi trường production khi thử tải có kiểm soát (mặc định `false`) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Không | Cấu hình máy chủ SMTP (ví dụ Gmail App Password) để gửi mã OTP quên mật khẩu |
 | `RESEND_API_KEY` | Không | Khóa API của Resend dùng thay thế SMTP khi gửi email OTP |
 | `OTP_EXPIRES_MINUTES` | Không | Thời gian hiệu lực của mã OTP quên mật khẩu (mặc định `5` phút, giới hạn `1–30`) |
 
 ## Chạy test
 
-- Chạy bộ kiểm thử tự động (sau khi hợp nhất nhánh kiểm thử & CI):
+- Chạy bộ kiểm thử tự động (`tests/run_all.js` — kiểm thử token, bộ giới hạn 2 lớp, chấm điểm rủi ro và xuất CSV):
 
 ```bash
 npm test
 ```
 
-- Tài liệu kịch bản kiểm thử chức năng, bảo mật (`TC01`–`TC13`) và kết quả thử nghiệm lớp học được lưu trong thư mục `Docs/`:
+- Tài liệu và minh chứng báo cáo cuối được lưu tại `KTHP/` (`BaoCao_KTHP_Nhom8_*.docx/.pdf`, `KhaoSat_DiemDanhQRDong.xlsx`, `Nhom8_Trả lời vấn đáp.docx`), tài liệu NCKH tại `NCKH/`, và tài liệu kỹ thuật/ảnh chụp tại `Docs/`:
   - Kịch bản kiểm thử: `Docs/kich-ban-kiem-thu.md`
-  - Kết quả thực nghiệm & khảo sát lớp học: `Docs/khao-sat-lop-hoc.md`
+  - Kết quả khảo sát ngẫu nhiên 318 sinh viên: `Docs/khao-sat-lop-hoc.md`
   - Ảnh minh họa kiến trúc & giao diện: `Docs/screenshots/`
 
 ## Cấu trúc thư mục
@@ -109,7 +113,10 @@ SourceCode_DTDM/
 │   ├── change-password.html     # Trang đổi mật khẩu
 │   ├── css/style.css
 │   └── js/                      # dashboard.js, scan.js, admin.js, login.js
-├── Docs/                        # Báo cáo tiểu luận, slide, ảnh minh họa, kịch bản kiểm thử, khảo sát
+├── KTHP/                        # Báo cáo KTHP cuối, PDF, khảo sát 318 SV (.xlsx), trả lời vấn đáp
+├── NCKH/                        # Tài liệu báo cáo NCKH gốc và tệp liên quan
+├── tests/                       # Bộ kiểm thử tự động (run_all.js, token, rate limit, CSV) & kịch bản k6
+├── Docs/                        # Slide, ảnh minh họa, kịch bản kiểm thử, tóm tắt khảo sát
 ├── .env.example                 # Mẫu biến môi trường
 ├── .gitignore
 ├── package.json

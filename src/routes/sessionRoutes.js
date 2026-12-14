@@ -86,7 +86,11 @@ async function buildSummaryData(db, user, classCode) {
     if (!studentMap.has(key)) {
       studentMap.set(key, { mssv: r.mssv, name: r.name, email: r.email || '', attendance: {} });
     }
-    studentMap.get(key).attendance[String(r.sessionId)] = { scannedAt: r.scannedAt, proofImageUrl: r.proofImageUrl || null };
+    studentMap.get(key).attendance[String(r.sessionId)] = {
+      scannedAt: r.scannedAt,
+      proofImageUrl: r.proofImageUrl || null,
+      manualByLecturer: Boolean(r.manualByLecturer)
+    };
   }
 
   const totalSessions = cfg ? (cfg.totalSessions || 0) : 0;
@@ -111,14 +115,15 @@ async function buildSummaryData(db, user, classCode) {
 
 async function buildSessionCsv(db, sessionId) {
   const records = await db.collection('attendance').find({ sessionId }).sort({ scannedAt: 1 }).toArray();
-  const rows = ['\uFEFFSTT,MSSV,Họ tên,Email,Thời gian điểm danh,Đúng giờ,Khoảng cách (m),Điểm rủi ro,Mức rủi ro'];
+  const rows = ['\uFEFFSTT,MSSV,Họ tên,Email,Thời gian điểm danh,Hình thức,Đúng giờ,Khoảng cách (m),Điểm rủi ro,Mức rủi ro'];
   records.forEach((r, i) => {
     const time = new Date(r.scannedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-    const puncLabel = r.punctuality === 'late' ? 'Đi trễ' : 'Đúng giờ';
+    const methodLabel = r.manualByLecturer ? 'Thủ công' : 'Quét QR';
+    const puncLabel = r.manualByLecturer ? 'Thủ công' : (r.punctuality === 'late' ? 'Đi trễ' : 'Đúng giờ');
     const dist = r.distanceMeters != null ? String(r.distanceMeters) : '';
     const riskScore = r.riskScore != null ? String(r.riskScore) : '0';
     const riskLevel = r.riskLevel === 'high' ? 'Cao' : (r.riskLevel === 'medium' ? 'Trung bình' : 'Thấp');
-    rows.push([i + 1, r.mssv || '', r.name || '', r.email || '', time, puncLabel, dist, riskScore, riskLevel].map(csvCell).join(','));
+    rows.push([i + 1, r.mssv || '', r.name || '', r.email || '', time, methodLabel, puncLabel, dist, riskScore, riskLevel].map(csvCell).join(','));
   });
   return rows.join('\r\n');
 }
@@ -293,7 +298,9 @@ router.get('/:id/qr', async (req, res) => {
     const session = await getDb().collection('sessions').findOne({ _id: oid });
     if (!session) return res.status(404).json({ message: 'Không tìm thấy buổi điểm danh.' });
     if (!canReadSession(req.user, session)) return res.status(403).json({ message: 'Không có quyền.' });
-    if (session.status !== 'open') return res.status(400).json({ message: 'Buổi điểm danh đã đóng.' });
+    if (session.status !== 'open' || isSessionExpired(session)) {
+      return res.status(400).json({ message: 'Buổi điểm danh đã hết thời gian hoặc đã đóng.' });
+    }
     const intervalSec = session.qrIntervalSeconds || config.qrIntervalSeconds;
     const startedAtMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now();
     const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAtMs) / 1000));
@@ -529,7 +536,8 @@ router.get('/summary/:classCode/export', async (req, res) => {
       const warnLabel = stu.warningLevel === 'danger' ? 'Nguy cơ cấm thi' : (stu.warningLevel === 'warning' ? 'Cảnh báo' : 'Bình thường');
       const cols = [i + 1, stu.mssv, stu.name, stu.email, stu.absentCount, stu.absentRate || 0, warnLabel];
       sessions.forEach(s => {
-        cols.push(stu.attendance[String(s._id)] ? 'Có mặt' : 'Vắng');
+        const rec = stu.attendance[String(s._id)];
+        cols.push(rec ? (rec.manualByLecturer ? 'Có mặt (Thủ công)' : 'Có mặt') : 'Vắng');
       });
       rows.push(cols.map(csvCell).join(','));
     });
@@ -555,5 +563,8 @@ router.get('/:id/export', async (req, res) => {
     res.send(csv);
   } catch { res.status(500).json({ message: 'Lỗi hệ thống.' }); }
 });
+
+router.buildSessionCsv = buildSessionCsv;
+router.isSessionExpired = isSessionExpired;
 
 module.exports = router;

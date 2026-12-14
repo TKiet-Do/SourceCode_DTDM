@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test"
+    "test": "node tests/run_all.js",
+    "test:token": "node tests/token_test.js",
+    "test:ratelimit": "node tests/rate_limit_test.js"
   },
   "repository": {
     "type": "git",

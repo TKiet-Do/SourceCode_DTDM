@@ -1,41 +1,26 @@
-# Thực nghiệm thời gian điểm danh và khảo sát tại lớp học
+# Khảo sát ngẫu nhiên sinh viên theo thang đo Likert (n = 318)
 
-Tài liệu này tổng hợp quy trình đo đạc, bộ tiêu chí khảo sát theo thang Likert 5 mức và kết quả thực nghiệm tại 3 lớp học quy mô trên 100 sinh viên nhằm trả lời câu hỏi nghiên cứu `RQ4`.
+Tài liệu này tóm tắt bộ tiêu chí và kết quả khảo sát ngẫu nhiên `318` sinh viên theo thang đo Likert 5 mức (khớp với Mục `3.3.4`, Bảng `3.6` của báo cáo cuối trong `KTHP/` và tệp dữ liệu `KTHP/KhaoSat_DiemDanhQRDong.xlsx`).
 
-## 1. Quy trình đo thời gian đối chứng
+## 1. Thang đo và phạm vi mẫu
 
-- **Cách hiện tại (truyền thống):** sử dụng đồng hồ bấm giờ tính từ thời điểm giảng viên bắt đầu gọi tên hoặc phát danh sách ký tên đến khi hoàn tất ghi nhận toàn bộ lớp.
-- **Dùng hệ thống QR động:** đo trên cùng lớp đó (ở buổi tương ứng) từ lúc giảng viên mở và trình chiếu mã QR lên màn hình đến khi lượt quét ổn định và hoàn tất bổ sung thủ công (nếu có) cho các trường hợp gặp sự cố thiết bị hoặc mạng.
+- **Mẫu khảo sát:** `318` sinh viên được khảo sát ngẫu nhiên thuộc 4 đơn vị đào tạo (`Viện Công nghệ số`, `Trường Kinh tế tài chính`, `Viện Đào tạo Kiến trúc, xây dựng và giao thông` và `Khoa Sư Phạm`).
+- **Quy ước thang Likert 5 mức (bước 0,80):** `1,00–1,80` (Hoàn toàn không đồng ý); `1,81–2,60` (Không đồng ý); `2,61–3,40` (Trung lập); `3,41–4,20` (Đồng ý); `4,21–5,00` (Hoàn toàn đồng ý).
+- **Minh chứng dữ liệu gốc:** `KTHP/KhaoSat_DiemDanhQRDong.xlsx` (4 sheet: `DS_318_SinhVien`, `Phieu_KhaoSat_SV`, `TongHop_Likert`, `ThangDo_SourceCode`).
 
-## 2. Bộ tiêu chí khảo sát theo thang Likert (1–5)
+## 2. Kết quả thống kê mô tả (Q1–Q5)
 
-Mức đánh giá: `1` – Hoàn toàn không đồng ý; `2` – Không đồng ý; `3` – Bình thường; `4` – Đồng ý; `5` – Hoàn toàn đồng ý.
+| Mã | Nội dung tiêu chí khảo sát | Cỡ mẫu | Điểm TB | Độ lệch chuẩn | Tỉ lệ đồng ý (4–5) | Mức đánh giá |
+| :-: | :--- | :---: | :---: | :---: | :---: | :--- |
+| Q1 | Việc quét mã QR trên điện thoại nhanh hơn cách gọi tên hoặc ký danh sách giấy | 318 | 4,32 | 0,68 | 89,31% | Hoàn toàn đồng ý |
+| Q2 | Giao diện trang quét (`/scan`) dễ thao tác trên điện thoại, không cần cài ứng dụng hay tạo tài khoản | 318 | 4,31 | 0,65 | 90,25% | Hoàn toàn đồng ý |
+| Q3 | Mã QR đổi sau mỗi 15 giây (kèm 90 giây điền biểu mẫu từ `scanToken`) hoạt động ổn định | 318 | 3,88 | 0,78 | 70,75% | Đồng ý |
+| Q4 | Các lớp kiểm tra bảo mật (WiFi, GPS, khuôn mặt MediaPipe) và hỗ trợ xử lý sự cố hợp lý | 318 | 3,81 | 0,73 | 66,35% | Đồng ý |
+| Q5 | Sinh viên hài lòng và sẵn sàng tiếp tục sử dụng hệ thống điểm danh QR động cho các buổi học sau | 318 | 4,16 | 0,70 | 83,96% | Đồng ý |
+| **Chung** | **Trung bình chung toàn bộ mẫu (Q1–Q5)** | **318** | **4,09** | **0,74** | **80,13%** | **Đồng ý** |
 
-### Phiếu khảo sát sinh viên (5 tiêu chí)
-1. Tốc độ điểm danh bằng quét mã QR nhanh hơn cách gọi tên hoặc ký danh sách giấy.
-2. Mức độ dễ thao tác để hoàn thành các bước điểm danh trên điện thoại.
-3. Việc mã QR đổi sau mỗi 15 giây không gây trở ngại khi quét.
-4. Mức độ chấp nhận đối với các lớp kiểm tra bổ sung (WiFi, GPS, khuôn mặt).
-5. Mức độ sẵn sàng tiếp tục sử dụng hệ thống cho các buổi học sau.
+- **Độ tin cậy thang đo:** Hệ số `Cronbach's Alpha = 0,85` (`0,8476` trên 5 biến Q1–Q5, `n = 318`).
 
-### Phiếu khảo sát giảng viên (4 tiêu chí)
-1. Hiệu quả rút ngắn rõ rệt thời gian điểm danh ở lớp đông sinh viên.
-2. Sự thuận tiện khi tạo buổi điểm danh và trình chiếu mã QR động.
-3. Tính hữu ích của điểm rủi ro gian lận và ảnh minh chứng trong rà soát.
-4. Khả năng đáp ứng của chức năng điểm danh thủ công và xuất báo cáo CSV.
+## 3. Hạn chế phạm vi thực nghiệm
 
-## 3. Kết quả đo tại 3 lớp thử nghiệm
-
-| Lớp | Sĩ số | Cách hiện tại (phút:giây) | Dùng hệ thống (phút:giây) | Mức giảm thời gian | Số điều chỉnh thủ công | Likert SV (TB) | Likert GV (TB) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Lớp 1 | 105 | 9:30 | 2:15 | 76,3% | 3 | 4,11 | 4,25 |
-| Lớp 2 | 112 | 11:05 | 2:40 | 75,9% | 5 | 4,13 | 4,25 |
-| Lớp 3 | 101 | 8:45 | 2:05 | 76,2% | 2 | 4,18 | 4,50 |
-
-## 4. Tổng hợp nhận xét (thống kê mô tả)
-
-- Trên tổng số `318` sinh viên tại 3 lớp thử nghiệm (`101`–`112` sinh viên/lớp), thời gian điểm danh giảm từ `8:45–11:05` xuống còn `2:05–2:40` (rút ngắn `75,9%–76,3%`).
-- Tổng số lượt giảng viên phải điểm danh thủ công bổ sung là `10` lượt (chiếm `3,14%` tổng sĩ số: lần lượt `3`, `5` và `2` lượt).
-- Điểm trung bình thang Likert đạt `4,11–4,18 / 5` ở sinh viên và `4,25–4,50 / 5` ở giảng viên.
-- Do cỡ mẫu chỉ gồm 3 lớp, kết quả được diễn giải ở mức thống kê mô tả trong phạm vi thử nghiệm.
-- *[Cần bổ sung nếu cần chi tiết hơn: mã lớp/học phần cụ thể của 3 lớp, mức bảo mật đã bật ở từng lớp, nguyên nhân cụ thể của 10 lượt điểm danh thủ công và cỡ mẫu số phiếu thu được ở mỗi lớp.]*
+Theo Mục `3.3.5` (Hạn chế) của báo cáo cuối, nghiên cứu hiện tại chưa tiến hành đo bấm giờ đối chứng trước/sau tại từng lớp học phần cụ thể và chưa khảo sát riêng giảng viên; các nội dung này được ghi nhận vào hướng phát triển tiếp theo.

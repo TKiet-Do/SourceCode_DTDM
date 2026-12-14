@@ -30,6 +30,10 @@ const config = {
   smtpFrom: (process.env.SMTP_FROM || '').trim(),
   resendApiKey: (process.env.RESEND_API_KEY || '').trim(),
   otpExpiresMinutes: Math.max(1, Math.min(30, parseInt(process.env.OTP_EXPIRES_MINUTES || '5', 10) || 5)),
+  submitRateLimitWindowMinutes: Math.max(1, Math.min(60, parseInt(process.env.SUBMIT_RATE_LIMIT_WINDOW_MINUTES || '5', 10) || 5)),
+  submitRateLimitIpMax: Math.max(30, parseInt(process.env.SUBMIT_RATE_LIMIT_IP_MAX || '300', 10) || 300),
+  submitRateLimitDeviceMax: Math.max(3, parseInt(process.env.SUBMIT_RATE_LIMIT_DEVICE_MAX || '15', 10) || 15),
+  disableSubmitRateLimit: process.env.DISABLE_SUBMIT_RATE_LIMIT === 'true' && (process.env.NODE_ENV || (process.env.VERCEL ? 'production' : 'development')) !== 'production',
 };
 
 config.isProduction = config.nodeEnv === 'production';

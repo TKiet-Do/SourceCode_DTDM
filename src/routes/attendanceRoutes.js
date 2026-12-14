@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { ObjectId } = require('mongodb');
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = rateLimit;
 const { getDb } = require('../config/db');
 const { verifyToken } = require('../services/qrService');
 const {
@@ -55,13 +56,47 @@ function handleProofUpload(req, res, next) {
   });
 }
 
-const submitLimiter = rateLimit({
-  windowMs: 5 * 60 * 1000,
-  max: 30,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau ít phút.' }
-});
+function getClientIpKey(req) {
+  return ipKeyGenerator(req.ip || normalizeClientIp(req) || '127.0.0.1');
+}
+
+function submitDeviceKey(req) {
+  const cookieId = req.cookies && typeof req.cookies[DEVICE_COOKIE] === 'string'
+    ? req.cookies[DEVICE_COOKIE].trim()
+    : '';
+  const bodyId = req.body && typeof req.body.deviceId === 'string'
+    ? req.body.deviceId.trim()
+    : '';
+  const rawDevId = cookieId.length >= 8 ? cookieId : (bodyId.length >= 8 ? bodyId : '');
+  const devId = rawDevId.slice(0, 64);
+  const ipKey = getClientIpKey(req);
+  return devId ? `${ipKey}:${devId}` : ipKey;
+}
+
+function buildSubmitLimiter(max, keyGenerator, message) {
+  return rateLimit({
+    windowMs: config.submitRateLimitWindowMinutes * 60 * 1000,
+    max,
+    keyGenerator,
+    skip: () => config.disableSubmitRateLimit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message }
+  });
+}
+
+// Raised per-IP threshold accommodates shared campus Wi-Fi NAT classrooms while per-device limits curb spam.
+const ipBurstLimiter = buildSubmitLimiter(
+  config.submitRateLimitIpMax,
+  getClientIpKey,
+  'Lưu lượng gửi từ mạng này quá cao. Vui lòng thử lại sau ít phút.'
+);
+
+const deviceSubmitLimiter = buildSubmitLimiter(
+  config.submitRateLimitDeviceMax,
+  submitDeviceKey,
+  'Thiết bị này gửi yêu cầu quá nhanh. Vui lòng thử lại sau ít phút.'
+);
 
 const router = express.Router();
 
@@ -172,11 +207,13 @@ router.post('/verify-face', express.json({ limit: '4mb' }), async (req, res) => 
   }
 });
 
-router.post('/submit', submitLimiter, handleProofUpload, async (req, res) => {
+router.post('/submit', ipBurstLimiter, handleProofUpload, deviceSubmitLimiter, async (req, res) => {
   try {
     const { token, name, mssv, email } = req.body || {};
-    if (!token || !name || !mssv || !email) return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin.' });
-    if (!/^\d{13}$/.test(mssv)) return res.status(400).json({ message: 'MSSV phải là 13 chữ số.' });
+    const cleanName = String(name || '').trim();
+    const cleanMssv = String(mssv || '').trim();
+    if (!token || !cleanName || !cleanMssv || !email) return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin.' });
+    if (!/^\d{13}$/.test(cleanMssv)) return res.status(400).json({ message: 'MSSV phải là 13 chữ số.' });
     const normalEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalEmail)) {
       return res.status(400).json({ message: 'Email không đúng định dạng.' });
@@ -266,8 +303,8 @@ router.post('/submit', submitLimiter, handleProofUpload, async (req, res) => {
 
     const record = {
       sessionId: session._id,
-      mssv,
-      name: name.trim(),
+      mssv: cleanMssv,
+      name: cleanName,
       email: normalEmail,
       deviceId,
       clientIp,
@@ -301,8 +338,8 @@ router.post('/submit', submitLimiter, handleProofUpload, async (req, res) => {
     res.status(201).json({
       ok: true,
       message: 'Điểm danh thành công!',
-      name: name.trim(),
-      mssv,
+      name: cleanName,
+      mssv: cleanMssv,
       classCode: session.classCode,
       className: session.className,
       scannedAt: record.scannedAt,
@@ -317,5 +354,10 @@ router.post('/submit', submitLimiter, handleProofUpload, async (req, res) => {
     res.status(500).json({ message: 'Lỗi hệ thống.' });
   }
 });
+
+router.ipBurstLimiter = ipBurstLimiter;
+router.deviceSubmitLimiter = deviceSubmitLimiter;
+router.submitDeviceKey = submitDeviceKey;
+router.getClientIpKey = getClientIpKey;
 
 module.exports = router;
